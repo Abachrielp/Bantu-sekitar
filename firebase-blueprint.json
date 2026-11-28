@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "Tugas gotong royong warga rukun tetangga",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "ID unik tugas" },
+        "title": { "type": "string", "maxLength": 200, "description": "Judul pekerjaan" },
+        "description": { "type": "string", "maxLength": 2000, "description": "Rincian pekerjaan" },
+        "category": { "type": "string", "maxLength": 50, "description": "Kategori micro-task" },
+        "categoryLabel": { "type": "string", "maxLength": 100, "description": "Label kategori" },
+        "budget": { "type": "number", "description": "Imbalan / uang lelah tugas" },
+        "pricingType": { "type": "string", "enum": ["fixed", "negotiable", "volunteer"] },
+        "locationName": { "type": "string", "maxLength": 200, "description": "Titik lokasi warga" },
+        "distanceKm": { "type": "number", "description": "Jarak radius Google Maps" },
+        "scheduledTime": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["open", "assigned", "in_progress", "pending_confirmation", "completed", "in_dispute", "cancelled"] },
+        "escrowStatus": { "type": "string", "enum": ["none", "held_in_escrow", "pending_admin_release", "released", "refunded", "frozen_in_dispute"] },
+        "escrowAmount": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "requesterId": { "type": "string", "maxLength": 128 },
+        "requesterName": { "type": "string", "maxLength": 100 },
+        "requesterAvatar": { "type": "string", "maxLength": 500 },
+        "requesterRating": { "type": "number" },
+        "requesterVerified": { "type": "boolean" },
+        "requesterTrustScore": { "type": "number" },
+        "minTrustScore": { "type": "number" },
+        "requiresInsideHouse": { "type": "boolean" },
+        "helperId": { "type": "string", "maxLength": 128 },
+        "helperName": { "type": "string", "maxLength": 100 },
+        "helperAvatar": { "type": "string", "maxLength": 500 },
+        "isPublicPlaceRequired": { "type": "boolean" },
+        "isExpertRequired": { "type": "boolean" },
+        "isDisputed": { "type": "boolean" },
+        "disputeId": { "type": "string", "maxLength": 128 },
+        "proofPhotoUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "title", "budget", "requesterId", "status"]
+    },
+    "Resident": {
+      "title": "Resident",
+      "description": "Profil identitas warga terdaftar di lingkungan RT/RW",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "ID unik warga" },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "nik": { "type": "string", "maxLength": 30 },
+        "rtRw": { "type": "string", "maxLength": 50 },
+        "houseNumber": { "type": "string", "maxLength": 50 },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "completedTasks": { "type": "number" },
+        "idVerified": { "type": "boolean" },
+        "verificationLevel": { "type": "number", "enum": [1, 2] },
+        "trustScore": { "type": "number" },
+        "negativeReportsCount": { "type": "number" },
+        "rtConfirmed": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["active", "warning", "restricted", "suspended", "banned"] },
+        "registeredAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "name", "phone"]
+    },
+    "Dispute": {
+      "title": "Dispute",
+      "description": "Laporan sengketa dan mediasi 48 jam",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "taskTitle": { "type": "string", "maxLength": 200 },
+        "taskBudget": { "type": "number" },
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "reporterName": { "type": "string", "maxLength": 100 },
+        "reportedUserId": { "type": "string", "maxLength": 128 },
+        "reportedUserName": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 50 },
+        "categoryLabel": { "type": "string", "maxLength": 100 },
+        "stage": { "type": "string", "enum": ["before_task", "during_task", "after_task"] },
+        "description": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["open_mediation", "under_review", "resolved", "sanction_applied", "dismissed"] },
+        "priority": { "type": "string", "enum": ["urgent", "high", "medium"] },
+        "isChatFrozen": { "type": "boolean" },
+        "isLocationFrozen": { "type": "boolean" },
+        "deadlineTimestamp": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "reporterId", "reportedUserId", "description", "status"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Pesan percakapan dalam ruang chat tugas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "timestamp": { "type": "string", "maxLength": 50 },
+        "isSafetyWarning": { "type": "boolean" }
+      },
+      "required": ["id", "taskId", "senderId", "text"]
+    }
+  },
+  "firestore": {
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Koleksi tugas gotong royong dan pencarian bantuan warga"
+    },
+    "/residents/{residentId}": {
+      "schema": { "$ref": "#/entities/Resident" },
+      "description": "Koleksi data profil warga dan skor reputasi"
+    },
+    "/disputes/{disputeId}": {
+      "schema": { "$ref": "#/entities/Dispute" },
+      "description": "Koleksi laporan sengketa dan mediasi 48 jam"
+    },
+    "/tasks/{taskId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Sub-koleksi chat percakapan per tugas yang dikunci saat dispute"
+    }
+  }
+}

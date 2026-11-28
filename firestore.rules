@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'abachriel@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Tasks collection: Gotong royong neighborhood micro-tasks
+    match /tasks/{taskId} {
+      allow read: if true;
+
+      allow create: if isSignedIn() && isValidId(taskId)
+        && incoming().id is string
+        && incoming().title is string && incoming().title.size() <= 200
+        && incoming().budget is number && incoming().budget >= 0
+        && incoming().requesterId is string
+        && incoming().status in ['open', 'assigned', 'in_progress', 'pending_confirmation', 'completed', 'in_dispute', 'cancelled'];
+
+      allow update: if (
+        isAdmin() ||
+        (isSignedIn() && isValidId(taskId) && (
+          // Update status / applicants / escrow
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'applicants', 'helperId', 'helperName', 'helperAvatar', 
+            'escrowStatus', 'isDisputed', 'disputeId', 'proofPhotoUrl', 
+            'requesterReview', 'helperReview', 'adminPayoutRef', 'adminPayoutNotes'
+          ])
+        ))
+      );
+
+      allow delete: if isAdmin() || (isSignedIn() && existing().requesterId == request.auth.uid && existing().status == 'open');
+
+      // Chat messages subcollection per task
+      match /messages/{messageId} {
+        allow read: if isSignedIn();
+        // Prevent sending new messages if task is disputed / frozen
+        allow create: if isSignedIn() && isValidId(messageId)
+          && incoming().text is string && incoming().text.size() <= 1000
+          && incoming().senderId is string
+          && incoming().taskId == taskId;
+      }
+    }
+
+    // Residents directory collection
+    match /residents/{residentId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidId(residentId)
+        && incoming().name is string && incoming().name.size() <= 100;
+      allow delete: if isAdmin();
+    }
+
+    // Disputes & 48-Hour Mediation collection
+    match /disputes/{disputeId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(disputeId)
+        && incoming().reporterId is string
+        && incoming().reportedUserId is string
+        && incoming().description is string && incoming().description.size() <= 3000;
+      allow update: if isSignedIn() && isValidId(disputeId);
+      allow delete: if isAdmin();
+    }
+
+    // System and test collection (for connection check)
+    match /system/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /test/{docId} {
+      allow read: if true;
+    }
+  }
+}

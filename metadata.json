@@ -1,0 +1,6 @@
+{
+  "name": "BantuTetangga - Hyper-Local Micro-Task & Companionship",
+  "description": "Platform gotong royong dan teman ngobrol hiperlokal untuk pekerjaan mikro sehari-hari dan pendampingan sosial ramah tetangga dengan sistem escrow aman dan verifikasi identitas.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

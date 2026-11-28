@@ -1,0 +1,43 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="50%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#047857" stop-opacity="0" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#064e3b" flood-opacity="0.4" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect width="512" height="512" rx="112" fill="url(#glowGrad)" />
+
+  <!-- Outer Safe Badge Frame -->
+  <circle cx="256" cy="256" r="190" stroke="#a7f3d0" stroke-width="6" stroke-opacity="0.3" stroke-dasharray="16 12" />
+
+  <!-- Protective Shield / Roof Motif -->
+  <g filter="url(#shadow)">
+    <!-- House & Hands Combination -->
+    <path d="M256 100 L380 200 H330 V350 C330 365 318 376 304 376 H208 C194 376 182 365 182 350 V200 H132 Z" fill="#ffffff" fill-opacity="0.15" />
+    
+    <!-- Helping Hands (Heart & Handshake Silhouette) -->
+    <!-- Left Arm & Hand -->
+    <path d="M140 270 C140 240 170 230 200 250 L240 280 C250 288 262 288 272 280 L312 250 C342 230 372 240 372 270 C372 310 320 360 256 400 C192 360 140 310 140 270 Z" fill="#ffffff" />
+    
+    <!-- Heart Accent Center -->
+    <circle cx="256" cy="230" r="32" fill="#fbbf24" />
+    
+    <!-- Hand Clasp Notch Detail -->
+    <path d="M220 290 L256 320 L292 290" stroke="#047857" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    
+    <!-- Escrow Security Lock Symbol on top -->
+    <rect x="236" y="148" width="40" height="34" rx="8" fill="#fbbf24" />
+    <path d="M244 148 V134 C244 127 249 122 256 122 C263 122 268 127 268 134 V148" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" fill="none" />
+  </g>
+</svg>

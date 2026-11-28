@@ -1,0 +1,33 @@
+import {StrictMode} from 'react';
+import {createRoot} from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+import { registerSW } from 'virtual:pwa-register';
+
+// Google Maps Platform Quota Exceeded & Auth Failure Listener
+(window as any).gm_authFailure = () => {
+  window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+};
+const origError = console.error;
+console.error = (...args: unknown[]) => {
+  origError.apply(console, args);
+  const msg = args.map((a) => String(a)).join(' ');
+  if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
+    window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+  }
+};
+
+// Register PWA service worker safely
+try {
+  if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+    registerSW({ immediate: true });
+  }
+} catch (e) {
+  console.warn('PWA registration skipped in dev mode:', e);
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
